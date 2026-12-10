@@ -138,7 +138,7 @@ class Handle final : public HandleBase {
     } else {
       // `static_assert(false)` in this else clause was an unconditional error
       // before CWG2518. See https://reviews.llvm.org/D144285
-#if defined(__clang__) && __clang_major__ >= 17
+#if defined(__clang__) && __clang_major__ >= 17 && !defined(__ANDROID__) // nodejs-mobile patch: android cross-builds hit instantiations upstream never compiles; clang<17 (= mobiles proven toolchain) has no assert here
       // For non-HeapObjects, there's no on-heap object to dereference, so
       // disallow using operator->.
       //

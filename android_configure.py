@@ -10,8 +10,8 @@ def patch_android():
         os.system('patch -f ./deps/v8/src/trap-handler/trap-handler.h < ./android-patches/trap-handler.h.patch')
     print("\033[92mInfo: \033[0m" + "Tried to patch.")
 
-if platform.system() != "Linux" and platform.system() != "Darwin":
-    print("android-configure is currently only supported on Linux and Darwin.")
+if platform.system() == "Windows":
+    print("android-configure is not supported on Windows yet.")
     sys.exit(1)
 
 if len(sys.argv) == 2 and sys.argv[1] == "patch":
@@ -73,17 +73,10 @@ GYP_DEFINES = "target_arch=" + arch
 GYP_DEFINES += " v8_target_arch=" + arch
 GYP_DEFINES += " android_target_arch=" + arch
 GYP_DEFINES += " host_os=" + host_os + " OS=android"
-GYP_DEFINES += " android_ndk_path=" + android_ndk_path
-GYP_DEFINES += " android_ndk_sysroot=" + toolchain_path + "/sysroot"
+GYP_DEFINES += " ANDROID_NDK_ROOT=" + android_ndk_path
+GYP_DEFINES += " ANDROID_NDK_SYSROOT=" + toolchain_path + "/sysroot"
 os.environ['GYP_DEFINES'] = GYP_DEFINES
-
-# nodejs-mobile patch: V8 12.x (Node 22) torque-generated CSA code relies on
-# pointer-compression type mappings — without PC the clang>=17 static assert in
-# handles.h fires. NOTE: GYP_DEFINES is NOT honored by Node 22's configure
-# (gyp reads it only with --use-env), so use the official configure option.
-# (arm32 can't do PC — left off.)
-pc_flag = " --experimental-enable-pointer-compression" if arch in ("arm64", "x64") else ""
 
 if os.path.exists("./configure"):
     # nodejs-mobile patch: added --with-intl=none and --shared
-    os.system("./configure --dest-cpu=" + DEST_CPU + " --dest-os=android --openssl-no-asm --with-intl=none --cross-compiling --shared" + pc_flag)
+    os.system("./configure --dest-cpu=" + DEST_CPU + " --dest-os=android --openssl-no-asm --with-intl=none --cross-compiling --shared")
