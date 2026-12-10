@@ -75,6 +75,11 @@ GYP_DEFINES += " android_target_arch=" + arch
 GYP_DEFINES += " host_os=" + host_os + " OS=android"
 GYP_DEFINES += " android_ndk_path=" + android_ndk_path
 GYP_DEFINES += " android_ndk_sysroot=" + toolchain_path + "/sysroot"
+# nodejs-mobile patch: V8 12.x (Node 22) torque-generated CSA code relies on
+# pointer-compression type mappings — without PC the clang>=17 static assert in
+# handles.h fires. Matches upstream android64 builds. (arm32 keeps PC off.)
+if arch in ("arm64", "x64"):
+    GYP_DEFINES += " v8_enable_pointer_compression=1"
 os.environ['GYP_DEFINES'] = GYP_DEFINES
 
 if os.path.exists("./configure"):
